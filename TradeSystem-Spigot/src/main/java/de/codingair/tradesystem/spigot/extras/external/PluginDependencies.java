@@ -5,6 +5,7 @@ import de.codingair.tradesystem.spigot.extras.external.essentials.EssentialsDepe
 import de.codingair.tradesystem.spigot.extras.external.griefdefender.GriefDefenderDependency;
 import de.codingair.tradesystem.spigot.extras.external.mmoitems.MMOItemsDependency;
 import de.codingair.tradesystem.spigot.extras.external.placeholderapi.PlaceholderDependency;
+import de.codingair.tradesystem.spigot.extras.external.lcredits.LCreditsDependency;
 import de.codingair.tradesystem.spigot.extras.external.playerpoints.PlayerPointsDependency;
 import de.codingair.tradesystem.spigot.extras.external.tokenmanager.TokenManagerDependency;
 import de.codingair.tradesystem.spigot.extras.external.vault.VaultDependency;
@@ -16,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 public abstract class PluginDependencies {
     private static final PluginDependency[] EXTERNALS = {
-            new PlaceholderDependency(), new EssentialsDependency(), new TokenManagerDependency(), new VaultDependency(), new PlayerPointsDependency(), new GriefDefenderDependency(),
+            new PlaceholderDependency(), new EssentialsDependency(), new TokenManagerDependency(), new VaultDependency(), new PlayerPointsDependency(), new LCreditsDependency(), new GriefDefenderDependency(),
             new MMOItemsDependency(), new WorldGuardDependency()
     };
 

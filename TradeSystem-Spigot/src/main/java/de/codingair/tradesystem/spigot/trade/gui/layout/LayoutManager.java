@@ -8,6 +8,8 @@ import de.codingair.tradesystem.spigot.events.TradePatternRegistrationEvent;
 import de.codingair.tradesystem.spigot.extras.external.PluginDependencies;
 import de.codingair.tradesystem.spigot.extras.external.essentials.DefaultEssentialsPattern;
 import de.codingair.tradesystem.spigot.extras.external.essentials.EssentialsDependency;
+import de.codingair.tradesystem.spigot.extras.external.lcredits.DefaultVaultLCreditsPattern;
+import de.codingair.tradesystem.spigot.extras.external.lcredits.LCreditsDependency;
 import de.codingair.tradesystem.spigot.extras.external.vault.DefaultVaultPattern;
 import de.codingair.tradesystem.spigot.extras.external.vault.VaultDependency;
 import de.codingair.tradesystem.spigot.trade.gui.layout.patterns.DefaultExpPattern;
@@ -142,6 +144,18 @@ public class LayoutManager {
             message.addExtra("§8]");
         }
 
+        if (PluginDependencies.isEnabled(VaultDependency.class) && PluginDependencies.isEnabled(LCreditsDependency.class)) {
+            message.addExtra("\n§8- §eVault + Credits layout §8[");
+
+            TextComponent activateVaultLCredits = new TextComponent("§aactivate");
+            //noinspection deprecation
+            activateVaultLCredits.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new BaseComponent[] {new TextComponent("§8» §aActivate the Vault + Credits layout §8«")}));
+            activateVaultLCredits.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tradesystem layout activate " + DefaultVaultLCreditsPattern.NAME));
+
+            message.addExtra(activateVaultLCredits);
+            message.addExtra("§8]");
+        }
+
         if (PluginDependencies.isEnabled(EssentialsDependency.class)) {
             message.addExtra("\n§8- §eEssentials layout §8[§a");
 
@@ -202,11 +216,13 @@ public class LayoutManager {
     }
 
     private Pattern getBackupPattern() {
-        return patterns.getOrDefault(new Name(DefaultPattern.NAME),
-                patterns.getOrDefault(new Name(DefaultExpPattern.NAME),
-                        patterns.getOrDefault(new Name(DefaultVaultPattern.NAME),
-                                patterns.getOrDefault(new Name(DefaultEssentialsPattern.NAME),
-                                        patterns.values().stream().findAny().orElse(null)
+        return patterns.getOrDefault(new Name(DefaultVaultLCreditsPattern.NAME),
+                patterns.getOrDefault(new Name(DefaultPattern.NAME),
+                        patterns.getOrDefault(new Name(DefaultExpPattern.NAME),
+                                patterns.getOrDefault(new Name(DefaultVaultPattern.NAME),
+                                        patterns.getOrDefault(new Name(DefaultEssentialsPattern.NAME),
+                                                patterns.values().stream().findAny().orElse(null)
+                                        )
                                 )
                         )
                 )
