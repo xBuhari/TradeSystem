@@ -1,8 +1,8 @@
 No_Permissions: '&cBunun için yetkin bulunmuyor!'
-Only_for_Player: '&cOnly for players!'
+Only_for_Player: '&cBu komut sadece oyuncular içindir!'
 No_Money: '&cYeteri kadar paran yok!'
 Enter_Correct_Amount: '&cLütfen geçerli bir miktar girin.'
-Only_X_Amount: '&7You only have &c%amount% %type%&7!'
+Only_X_Amount: '&7Sadece &c%amount% %type%&7 bakiyen var!'
 Trade_Was_Cancelled: '&cTakas iptal edildi.'
 Trade_Was_Finished: '&7Takas &atamamlandı&7.'
 Cannot_Trade_With_Yourself: '&cKendinle takas yapamazsın.'
@@ -28,8 +28,8 @@ GUI_Title: '&c%player% &7ile yapılan takas&c %tradesystem_countdown_fancy%'
 Money_Amount: Para miktarı
 Coin: Para
 Coins: Para
-PlayerPoint: "PlayerPoint"
-PlayerPoints: "PlayerPoints"
+PlayerPoint: "Gem"
+PlayerPoints: "Gems"
 LCredit: "Kredi"
 LCredits: "Kredi"
 Token: "Token"

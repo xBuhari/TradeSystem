@@ -30,6 +30,8 @@ Coin: 'Euro'
 Coins: 'Euros'
 PlayerPoint: PlayerPoint
 PlayerPoints: PlayerPoints
+LCredit: Crédito
+LCredits: Créditos
 Token: "Token"
 Tokens: "Tokens"
 ClaimBlock: "ClaimBlock"

@@ -9,6 +9,7 @@ import de.codingair.tradesystem.spigot.extras.external.PluginDependencies;
 import de.codingair.tradesystem.spigot.extras.external.essentials.DefaultEssentialsPattern;
 import de.codingair.tradesystem.spigot.extras.external.essentials.EssentialsDependency;
 import de.codingair.tradesystem.spigot.extras.external.lcredits.DefaultVaultLCreditsPattern;
+import de.codingair.tradesystem.spigot.extras.external.lcredits.DefaultVaultLCreditsPlayerPointsPattern;
 import de.codingair.tradesystem.spigot.extras.external.lcredits.LCreditsDependency;
 import de.codingair.tradesystem.spigot.extras.external.vault.DefaultVaultPattern;
 import de.codingair.tradesystem.spigot.extras.external.vault.VaultDependency;
@@ -216,14 +217,16 @@ public class LayoutManager {
     }
 
     private Pattern getBackupPattern() {
-        return patterns.getOrDefault(new Name(DefaultVaultLCreditsPattern.NAME),
-                patterns.getOrDefault(new Name(DefaultPattern.NAME),
+        return patterns.getOrDefault(new Name(DefaultVaultLCreditsPlayerPointsPattern.NAME),
+                patterns.getOrDefault(new Name(DefaultVaultLCreditsPattern.NAME),
+                        patterns.getOrDefault(new Name(DefaultPattern.NAME),
                         patterns.getOrDefault(new Name(DefaultExpPattern.NAME),
                                 patterns.getOrDefault(new Name(DefaultVaultPattern.NAME),
                                         patterns.getOrDefault(new Name(DefaultEssentialsPattern.NAME),
                                                 patterns.values().stream().findAny().orElse(null)
                                         )
                                 )
+                        )
                         )
                 )
         );

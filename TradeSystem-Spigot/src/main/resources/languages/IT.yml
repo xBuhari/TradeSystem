@@ -30,6 +30,8 @@ Coin: Coin
 Coins: Coins
 PlayerPoint: "PlayerPoint"
 PlayerPoints: "PlayerPoints"
+LCredit: Credito
+LCredits: Crediti
 Token: "Token"
 Tokens: "Tokens"
 ClaimBlock: "ClaimBlock"

@@ -23,6 +23,7 @@ import de.codingair.tradesystem.spigot.trade.gui.layout.TradeLayout;
 import de.codingair.tradesystem.spigot.trade.gui.layout.registration.EditorInfo;
 import de.codingair.tradesystem.spigot.trade.gui.layout.registration.IconHandler;
 import de.codingair.tradesystem.spigot.trade.gui.layout.shulker.ShulkerPeekGUI;
+import de.codingair.tradesystem.spigot.trade.gui.layout.types.AsyncFinishable;
 import de.codingair.tradesystem.spigot.trade.gui.layout.types.TradeIcon;
 import de.codingair.tradesystem.spigot.trade.gui.layout.types.Transition;
 import de.codingair.tradesystem.spigot.trade.gui.layout.types.feedback.FinishResult;
@@ -469,10 +470,18 @@ public abstract class Trade {
             }
 
             return true;
-        }).thenCompose(ready -> ready ? canFinish() : CompletableFuture.completedFuture(false)).thenApply(ready -> {
+        }).thenCompose(ready -> ready ? canFinish() : CompletableFuture.completedFuture(false)).thenCompose(ready -> {
             if (!ready) {
                 callEconomyError();
-                return false;
+                return CompletableFuture.completedFuture(false);
+            }
+
+            return reserveOtherGoodsAsync();
+        }).thenCompose(reserved -> {
+            if (!reserved || cancelling || !isActive() || !allPlayersPresent()) {
+                releaseOtherGoods();
+                if (!cancelling) callEconomyError();
+                return CompletableFuture.completedFuture(false);
             }
 
             boolean logFinish = false;
@@ -495,20 +504,22 @@ public abstract class Trade {
                 sendReport(perspective, droppedItems[perspective.id()], results[perspective.id()]);
             }
 
-            // exchange other goods AFTER sending the report for trade icon conformity
-            for (Perspective perspective : Perspective.main()) {
-                exchangeOtherGoods(perspective);
-            }
+            boolean finalLogFinish = logFinish;
+            return exchangeOtherGoodsAsync().thenApply(economySuccess -> {
+                if (!economySuccess) {
+                    TradeSystem.getInstance().getLogger().severe("Economy transfer incomplete in trade between '" + this.names[0] + "' and '" + this.names[1] + "'. Items were already exchanged; check the log above.");
+                }
 
-            // finish trade
-            for (Perspective perspective : Perspective.main()) {
-                postFinish(perspective);
-            }
+                // finish trade
+                for (Perspective perspective : Perspective.main()) {
+                    postFinish(perspective);
+                }
 
-            if (logFinish) TradeLogService.logLater(this.names[0], this.names[1], TradeLog.FINISHED.get(), 10);
+                if (finalLogFinish) TradeLogService.logLater(this.names[0], this.names[1], TradeLog.FINISHED.get(), 10);
 
-            closeTrade(results);
-            return true;
+                closeTrade(results);
+                return true;
+            });
         });
     }
 
@@ -662,6 +673,69 @@ public abstract class Trade {
             if (icon == null) continue;
             icon.onFinish(this, perspective, player, this.initiationServer);
         }
+    }
+
+    private boolean allPlayersPresent() {
+        if (getPlayer(Perspective.PRIMARY) == null) return false;
+        return this instanceof ProxyTrade || getPlayer(Perspective.SECONDARY) != null;
+    }
+
+    @NotNull
+    protected CompletableFuture<Boolean> reserveOtherGoodsAsync() {
+        List<CompletableFuture<Boolean>> futures = new ArrayList<>();
+
+        for (Perspective perspective : Perspective.main()) {
+            Player player = getPlayer(perspective);
+            if (player == null) continue;
+
+            for (TradeIcon icon : layout[perspective.id()].getIcons()) {
+                if (icon instanceof AsyncFinishable) {
+                    futures.add(((AsyncFinishable) icon).reserveAsync(this, perspective, player));
+                }
+            }
+        }
+
+        if (futures.isEmpty()) return CompletableFuture.completedFuture(true);
+
+        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).thenApply(ignored ->
+                futures.stream().allMatch(CompletableFuture::join)
+        );
+    }
+
+    protected void releaseOtherGoods() {
+        for (Perspective perspective : Perspective.main()) {
+            for (TradeIcon icon : layout[perspective.id()].getIcons()) {
+                if (icon instanceof AsyncFinishable) {
+                    ((AsyncFinishable) icon).releaseReserved(this, perspective);
+                }
+            }
+        }
+    }
+
+    @NotNull
+    protected CompletableFuture<Boolean> exchangeOtherGoodsAsync() {
+        List<CompletableFuture<Boolean>> futures = new ArrayList<>();
+
+        for (Perspective perspective : Perspective.main()) {
+            Player player = getPlayer(perspective);
+            if (player == null) continue;
+
+            for (TradeIcon icon : layout[perspective.id()].getIcons()) {
+                if (icon == null) continue;
+
+                if (icon instanceof AsyncFinishable) {
+                    futures.add(((AsyncFinishable) icon).onFinishAsync(this, perspective, player, this.initiationServer));
+                } else {
+                    icon.onFinish(this, perspective, player, this.initiationServer);
+                }
+            }
+        }
+
+        if (futures.isEmpty()) return CompletableFuture.completedFuture(true);
+
+        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).thenApply(ignored ->
+                futures.stream().allMatch(CompletableFuture::join)
+        );
     }
 
     public void cancel() {

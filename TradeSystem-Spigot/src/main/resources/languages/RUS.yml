@@ -30,6 +30,8 @@ Coin: 'Монета'
 Coins: 'Монет(-ы/-а)'
 PlayerPoint: "PlayerPoint"
 PlayerPoints: "PlayerPoints"
+LCredit: Кредит
+LCredits: Кредиты
 Token: "Token"
 Tokens: "Tokens"
 ClaimBlock: "ClaimBlock"
