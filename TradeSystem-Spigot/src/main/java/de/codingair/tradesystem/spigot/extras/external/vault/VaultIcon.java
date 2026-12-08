@@ -54,7 +54,7 @@ public class VaultIcon extends EconomyIcon<ShowVaultIcon> {
         // fix exceeding balance limits by testing deposit first
         double value = getOverallDifference(trade, perspective).doubleValue();
         if (value < 0) {
-            // withdrawal -> check if possible
+            // withdrawal -> check if possibleaay
             EconomyResponse response = getEconomy().withdrawPlayer(player, -value);
             if (!response.transactionSuccess()) {
                 // got an error -> cancel trade finish

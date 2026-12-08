@@ -16,6 +16,7 @@ import de.codingair.tradesystem.spigot.database.DatabaseHandler;
 import de.codingair.tradesystem.spigot.ext.Extensions;
 import de.codingair.tradesystem.spigot.extras.bstats.MetricsManager;
 import de.codingair.tradesystem.spigot.extras.external.PluginDependencies;
+import de.codingair.tradesystem.spigot.extras.external.credit.CreditMySQL;
 import de.codingair.tradesystem.spigot.extras.tradelog.TradeLogCMD;
 import de.codingair.tradesystem.spigot.extras.tradelog.TradeLogListener;
 import de.codingair.tradesystem.spigot.trade.TradeHandler;
@@ -137,6 +138,7 @@ public class TradeSystem extends JavaPlugin implements Proxy {
 
     @Override
     public void onDisable() {
+        CreditMySQL.shutdown();
         if (!workingNms) {
             getLogger().log(Level.SEVERE, "This Minecraft version appears to be unsupported. Ensure your server .jar file is up to date. If it is, please contact the author with the error message above.");
             getLogger().log(Level.SEVERE, "Here's an invitation to the discord for support: https://discord.gg/DxKMcGjQbp");
@@ -214,6 +216,7 @@ public class TradeSystem extends JavaPlugin implements Proxy {
         this.fileManager.loadFile("Layouts", "/");
 
         Lang.init(this, fileManager);
+        CreditMySQL.init(this);
     }
 
     private void registerListeners() {
@@ -276,6 +279,7 @@ public class TradeSystem extends JavaPlugin implements Proxy {
                 player.updateCommands();
             }
         }
+
     }
 
     public void reload() throws FileNotFoundException {

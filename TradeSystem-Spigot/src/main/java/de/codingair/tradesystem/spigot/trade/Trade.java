@@ -23,6 +23,7 @@ import de.codingair.tradesystem.spigot.trade.gui.layout.TradeLayout;
 import de.codingair.tradesystem.spigot.trade.gui.layout.registration.EditorInfo;
 import de.codingair.tradesystem.spigot.trade.gui.layout.registration.IconHandler;
 import de.codingair.tradesystem.spigot.trade.gui.layout.shulker.ShulkerPeekGUI;
+import de.codingair.tradesystem.spigot.trade.gui.layout.types.Reservable;
 import de.codingair.tradesystem.spigot.trade.gui.layout.types.TradeIcon;
 import de.codingair.tradesystem.spigot.trade.gui.layout.types.Transition;
 import de.codingair.tradesystem.spigot.trade.gui.layout.types.feedback.FinishResult;
@@ -475,6 +476,12 @@ public abstract class Trade {
                 return false;
             }
 
+            if (!reserveOtherGoods()) {
+                releaseOtherGoods();
+                callEconomyError();
+                return false;
+            }
+
             boolean logFinish = false;
             boolean[] droppedItems = new boolean[2];
             TradeResult[] results = createResults();
@@ -652,6 +659,26 @@ public abstract class Trade {
         }
 
         return droppedItems;
+    }
+
+    protected boolean reserveOtherGoods() {
+        for (Perspective perspective : Perspective.main()) {
+            Player player = getPlayer(perspective);
+            if (player == null) continue;
+
+            for (TradeIcon icon : layout[perspective.id()].getIcons()) {
+                if (icon instanceof Reservable && !((Reservable) icon).reserve(this, perspective, player)) return false;
+            }
+        }
+        return true;
+    }
+
+    protected void releaseOtherGoods() {
+        for (Perspective perspective : Perspective.main()) {
+            for (TradeIcon icon : layout[perspective.id()].getIcons()) {
+                if (icon instanceof Reservable) ((Reservable) icon).release(this, perspective);
+            }
+        }
     }
 
     protected void exchangeOtherGoods(@NotNull Perspective perspective) {
